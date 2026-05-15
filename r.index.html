@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>digitalFler — Premium Digital Experiences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:#050508; --black2:#0a0a0f; --black3:#0f0f16;
+  --green:#00e87a; --green2:#00c463; --green3:#00ff88;
+  --green-dim:rgba(0,232,122,0.08); --green-glow:rgba(0,232,122,0.18);
+  --green-border:rgba(0,232,122,0.22);
+  --white:#f0f0f0; --white2:#c8c8d4; --white3:#7a7a90;
+  --glass:rgba(255,255,255,0.03); --glass2:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.07);
+  --gold:#ffb400; --gold-dim:rgba(255,180,0,0.08);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+
+
+
+/* ═══ SCROLL PROGRESS ═══ */
+#scroll-progress{
+  position:fixed;top:0;left:0;height:2px;width:0%;
+  background:linear-gradient(90deg,var(--green2),var(--green3),var(--green));
+  z-index:200;
+  box-shadow:0 0 12px var(--green);
+  transition:width .1s;
+}
+
+/* ═══ PARTICLE CANVAS ═══ */
+#particle-canvas{
+  position:fixed;inset:0;
+  pointer-events:none;z-index:0;opacity:.4;
+}
+
+/* ═══ NOISE ═══ */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1;opacity:.5;
+}
+
+/* ═══ SCANLINES ═══ */
+body::after{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);
+  pointer-events:none;z-index:1;
+}
+
+/* ═══ MORPHING AMBIENT ═══ */
+.ambient{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0;}
+.ambient-1{
+  width:700px;height:700px;
+  background:radial-gradient(circle,rgba(0,232,122,0.07) 0%,transparent 70%);
+  top:-250px;left:-250px;
+  animation:driftA 18s ease-in-out infinite alternate;
+}
+.ambient-2{
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(0,196,99,0.05) 0%,transparent 70%);
+  bottom:-150px;right:-150px;
+  animation:driftB 22s ease-in-out infinite alternate;
+}
+.ambient-3{
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(0,255,136,0.04) 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  animation:pulse3 12s ease-in-out infinite;
+}
+@keyframes driftA{0%{transform:translate(0,0) scale(1)}100%{transform:translate(100px,80px) scale(1.1)}}
+@keyframes driftB{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-80px,-100px) scale(1.05)}}
+@keyframes pulse3{0%,100%{opacity:.3;transform:translate(-50%,-50%) scale(1)}50%{opacity:.7;transform:translate(-50%,-50%) scale(1.2)}}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--black)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--green2),var(--green3));border-radius:2px}
+
+/* ═══ FONTS ═══ */
+.font-syne{font-family:'Syne',sans-serif}
+.font-mono{font-family:'Space Mono',monospace}
+
+/* ═══ NAV ═══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:18px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(5,5,8,0.6);
+  backdrop-filter:blur(24px) saturate(180%);
+  border-bottom:1px solid var(--border);
+  transition:padding .4s ease;
+}
+nav.scrolled{padding:12px 40px;}
+
+.logo{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;
+  letter-spacing:-.02em;color:var(--white);
+  position:relative;cursor:default;
+  animation:logoFloat 6s ease-in-out infinite;
+}
+.logo span{color:var(--green);}
+.logo::after{
+  content:'';position:absolute;bottom:-4px;left:0;
+  width:100%;height:1px;
+  background:linear-gradient(90deg,var(--green),transparent);opacity:.7;
+}
+@keyframes logoFloat{
+  0%,100%{filter:drop-shadow(0 0 8px rgba(0,232,122,.35));}
+  50%{filter:drop-shadow(0 0 20px rgba(0,232,122,.6));}
+}
+
+.nav-right{display:flex;align-items:center;gap:20px;}
+
+/* ═══ STATUS DOT ═══ */
+.status-pill{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(0,232,122,0.06);
+  border:1px solid var(--green-border);
+  border-radius:100px;padding:6px 14px;
+  font-family:'Space Mono',monospace;
+  font-size:.62rem;letter-spacing:.1em;color:var(--green);
+}
+.status-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 8px var(--green);
+  animation:blink 1.8s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 8px var(--green)}50%{opacity:.3;box-shadow:none}}
+
+/* ═══ LANG SWITCHER ═══ */
+.lang-switcher{
+  display:flex;gap:3px;
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:100px;padding:3px;
+}
+.lang-btn{
+  padding:5px 13px;border-radius:100px;
+  font-size:.72rem;font-weight:500;letter-spacing:.05em;
+  cursor:pointer;transition:all .3s ease;border:none;
+  background:transparent;color:var(--white3);
+  font-family:'DM Sans',sans-serif;
+}
+.lang-btn.active{background:var(--green);color:var(--black);font-weight:700;}
+.lang-btn:hover:not(.active){color:var(--white);background:var(--glass2);}
+
+/* ═══ MAIN ═══ */
+main{position:relative;z-index:2;padding-top:110px;}
+
+/* ═══ HERO ═══ */
+.hero-phrase{
+  text-align:center;padding:80px 24px 56px;
+  max-width:820px;margin:0 auto;
+  position:relative;
+}
+
+/* Decorative grid lines */
+.hero-phrase::before{
+  content:'';position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,transparent calc(50% - 1px),rgba(0,232,122,0.04) calc(50%),transparent calc(50% + 1px)),
+    linear-gradient(0deg,transparent calc(50% - 1px),rgba(0,232,122,0.03) calc(50%),transparent calc(50% + 1px));
+  pointer-events:none;border-radius:24px;
+}
+
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--green-dim);border:1px solid var(--green-border);
+  border-radius:100px;padding:6px 18px;
+  font-size:.65rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--green);font-family:'Space Mono',monospace;
+  margin-bottom:32px;
+  opacity:0;transform:translateY(20px);
+  animation:fadeUp .9s .1s cubic-bezier(.23,1,.32,1) forwards;
+}
+.hero-tag-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 10px var(--green);
+  animation:blink 2s ease-in-out infinite;
+}
+
+/* SPLIT TEXT HERO */
+.hero-h1{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(2rem,4vw,3.6rem);
+  line-height:1.1;letter-spacing:-.03em;
+  margin-bottom:22px;overflow:hidden;
+}
+.hero-h1 .line{
+  display:block;overflow:hidden;
+}
+.hero-h1 .line-inner{
+  display:block;
+  transform:translateY(100%);opacity:0;
+  animation:slideUp .9s cubic-bezier(.23,1,.32,1) forwards;
+}
+.hero-h1 .line:nth-child(1) .line-inner{animation-delay:.2s}
+.hero-h1 .line:nth-child(2) .line-inner{animation-delay:.35s}
+.hero-h1 .line:nth-child(3) .line-inner{animation-delay:.5s}
+.hero-h1 .accent{color:var(--green);position:relative;display:inline-block;}
+.hero-h1 .accent::after{
+  content:attr(data-text);
+  position:absolute;left:0;top:0;
+  color:transparent;
+  -webkit-text-stroke:1px rgba(0,232,122,0.3);
+  transform:translate(2px,2px);
+  z-index:-1;
+}
+
+@keyframes slideUp{
+  to{transform:translateY(0);opacity:1;}
+}
+@keyframes fadeUp{
+  to{opacity:1;transform:translateY(0);}
+}
+
+.hero-sub{
+  font-size:clamp(.88rem,1.2vw,1rem);color:var(--white3);
+  font-weight:300;line-height:1.75;max-width:580px;margin:0 auto;
+  opacity:0;transform:translateY(20px);
+  animation:fadeUp .9s .65s cubic-bezier(.23,1,.32,1) forwards;
+}
+
+/* ═══ SCROLL INDICATOR ═══ */
+.scroll-indicator{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  margin-top:48px;
+  opacity:0;animation:fadeUp .9s .9s cubic-bezier(.23,1,.32,1) forwards;
+}
+.scroll-indicator span{
+  font-family:'Space Mono',monospace;font-size:.58rem;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--white3);
+}
+.scroll-mouse{
+  width:24px;height:38px;border:1px solid var(--border);
+  border-radius:12px;position:relative;display:flex;justify-content:center;
+}
+.scroll-wheel{
+  width:3px;height:8px;background:var(--green);
+  border-radius:2px;margin-top:6px;
+  animation:scrollWheel 2s ease-in-out infinite;
+}
+@keyframes scrollWheel{
+  0%,100%{transform:translateY(0);opacity:1}
+  50%{transform:translateY(10px);opacity:0}
+}
+
+/* ═══ STATS BAR ═══ */
+.stats-bar{
+  display:flex;justify-content:center;gap:0;
+  max-width:900px;margin:0 auto;
+  padding:0 32px 72px;
+  opacity:0;transform:translateY(30px);
+  transition:opacity .9s ease,transform .9s ease;
+}
+.stats-bar.visible{opacity:1;transform:translateY(0);}
+.stat-item{
+  flex:1;text-align:center;
+  padding:32px 20px;
+  border:1px solid var(--border);
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  position:relative;overflow:hidden;
+  transition:all .4s cubic-bezier(.23,1,.32,1);
+}
+.stat-item:first-child{border-radius:18px 0 0 18px;}
+.stat-item:last-child{border-radius:0 18px 18px 0;}
+.stat-item::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--green-dim),transparent);
+  opacity:0;transition:opacity .4s;
+}
+.stat-item:hover{border-color:var(--green-border);background:rgba(0,232,122,.04);}
+.stat-item:hover::before{opacity:1;}
+.stat-num{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(1.8rem,2.5vw,2.4rem);
+  color:var(--green);letter-spacing:-.03em;
+  line-height:1;margin-bottom:6px;
+}
+.stat-label{font-size:.72rem;color:var(--white3);font-weight:300;letter-spacing:.05em;}
+
+/* ═══ CATEGORY FILTER ═══ */
+.filter-wrap{
+  display:flex;justify-content:center;gap:10px;
+  padding:0 24px 56px;flex-wrap:wrap;
+  opacity:0;transform:translateY(20px);
+  transition:opacity .7s .1s ease,transform .7s .1s ease;
+}
+.filter-wrap.visible{opacity:1;transform:translateY(0);}
+
+.cat-btn{
+  position:relative;padding:13px 28px;
+  border-radius:16px;
+  font-family:'Syne',sans-serif;font-weight:600;font-size:.85rem;
+  letter-spacing:.02em;cursor:pointer;
+  border:1px solid var(--border);background:var(--glass);
+  color:var(--white2);
+  transition:all .5s cubic-bezier(.23,1,.32,1);
+  backdrop-filter:blur(10px);overflow:hidden;
+}
+.cat-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--green-dim),transparent);
+  opacity:0;transition:opacity .4s;
+}
+.cat-btn::after{
+  content:'';position:absolute;
+  bottom:0;left:50%;transform:translateX(-50%);
+  width:0;height:2px;background:var(--green);
+  border-radius:2px;transition:width .4s cubic-bezier(.23,1,.32,1);
+  box-shadow:0 0 10px var(--green);
+}
+.cat-btn:hover{border-color:var(--green-border);color:var(--white);transform:translateY(-3px);}
+.cat-btn:hover::before{opacity:1;}
+.cat-btn:hover::after{width:60%;}
+.cat-btn.active{
+  background:linear-gradient(135deg,rgba(0,232,122,.14),rgba(0,232,122,.05));
+  border-color:var(--green);color:var(--green);
+  box-shadow:0 0 40px rgba(0,232,122,.15),inset 0 0 20px rgba(0,232,122,.06);
+  transform:translateY(-3px);
+}
+.cat-btn.active::before{opacity:1;}
+.cat-btn.active::after{width:60%;}
+.cat-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  margin-right:9px;vertical-align:middle;
+  opacity:.75;transition:opacity .3s,transform .3s;
+}
+.cat-btn:hover .cat-icon,.cat-btn.active .cat-icon{opacity:1;transform:scale(1.12);}
+.cat-btn.active .cat-icon svg{stroke:var(--green);}
+.cat-btn:hover .cat-icon svg{stroke:var(--white);}
+
+/* ═══ PRICING SECTION ═══ */
+.pricing-section{max-width:1140px;margin:0 auto;padding:0 32px 100px;}
+
+.cards-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:20px;align-items:start;
+  transition:opacity .35s ease,transform .35s ease;
+}
+.cards-grid.transitioning{opacity:0;transform:translateY(20px);}
+
+@media(max-width:980px){.cards-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:640px){.cards-grid{grid-template-columns:1fr;max-width:440px;margin:0 auto;}}
+
+/* ═══ CARD ═══ */
+.card{
+  position:relative;border-radius:24px;
+  padding:32px 26px 30px;
+  border:1px solid var(--border);background:var(--glass);
+  backdrop-filter:blur(24px);
+  transition:all .6s cubic-bezier(.23,1,.32,1);
+  overflow:hidden;cursor:default;
+  opacity:0;transform:translateY(40px) rotateX(8deg);
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+.card.visible{opacity:1;transform:translateY(0) rotateX(0);}
+
+/* Shimmer border */
+.card::before{
+  content:'';position:absolute;inset:0;border-radius:24px;
+  background:linear-gradient(135deg,var(--glass2),transparent 60%);
+  pointer-events:none;
+}
+/* Glow on hover */
+.card::after{
+  content:'';position:absolute;
+  top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle at 50% 50%,rgba(0,232,122,0.06),transparent 60%);
+  opacity:0;transition:opacity .6s ease;
+  pointer-events:none;
+}
+.card:hover::after{opacity:1;}
+.card:hover{
+  border-color:rgba(255,255,255,.14);
+  box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06);
+}
+
+/* Corner accent */
+.card-corner{
+  position:absolute;top:0;right:0;
+  width:60px;height:60px;
+  background:conic-gradient(from 225deg at 100% 0%,transparent 0deg,rgba(0,232,122,.12) 90deg,transparent 90deg);
+  border-radius:0 24px 0 0;
+}
+
+.card.featured{
+  border-color:var(--green);
+  background:linear-gradient(160deg,rgba(0,232,122,.09) 0%,rgba(0,232,122,.03) 55%,var(--glass) 100%);
+  box-shadow:0 0 80px rgba(0,232,122,.12),0 0 0 1px var(--green);
+}
+.card.featured:hover{
+  box-shadow:0 0 100px rgba(0,232,122,.22),0 50px 100px rgba(0,0,0,.6),0 0 0 1px var(--green);
+}
+
+/* Featured top bar */
+.card.featured::before{
+  background:linear-gradient(160deg,rgba(0,232,122,.1),rgba(0,232,122,.03) 60%,transparent);
+}
+.card.featured .card-corner{
+  background:conic-gradient(from 225deg at 100% 0%,transparent 0deg,rgba(0,232,122,.3) 90deg,transparent 90deg);
+}
+
+.card-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--green);color:var(--black);
+  font-family:'Space Mono',monospace;font-size:.58rem;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 13px;border-radius:100px;margin-bottom:20px;
+}
+.card-badge-dim{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--glass2);border:1px solid var(--border);
+  color:var(--white3);font-family:'Space Mono',monospace;
+  font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 13px;border-radius:100px;margin-bottom:20px;
+}
+
+.card-tier{
+  font-family:'Space Mono',monospace;font-size:.6rem;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--white3);margin-bottom:10px;
+}
+.card-name{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(1.25rem,1.7vw,1.6rem);
+  letter-spacing:-.02em;margin-bottom:10px;color:var(--white);
+}
+.card-desc{
+  font-size:.78rem;color:var(--white3);
+  line-height:1.65;margin-bottom:24px;font-weight:300;
+}
+
+.price-wrap{
+  display:flex;align-items:baseline;gap:6px;
+  margin-bottom:16px;flex-wrap:wrap;
+}
+.price-currency{font-family:'Space Mono',monospace;font-size:.82rem;color:var(--white3);}
+.price-num{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(2.1rem,2.6vw,2.8rem);
+  letter-spacing:-.04em;line-height:1;color:var(--white);
+  position:relative;
+}
+.card.featured .price-num{color:var(--green);}
+.price-note{font-size:.66rem;color:var(--white3);font-weight:300;}
+
+.divider{
+  height:1px;margin-bottom:20px;
+  background:linear-gradient(90deg,transparent,var(--border),transparent);
+  position:relative;overflow:visible;
+}
+.divider::after{
+  content:'';position:absolute;
+  top:-1px;left:50%;transform:translateX(-50%);
+  width:40px;height:3px;
+  background:linear-gradient(90deg,var(--green2),var(--green3));
+  border-radius:2px;box-shadow:0 0 10px var(--green);
+  opacity:0;transition:opacity .4s;
+}
+.card:hover .divider::after{opacity:1;}
+
+.features-list{
+  list-style:none;display:flex;flex-direction:column;
+  gap:10px;margin-bottom:28px;
+}
+.features-list li{
+  display:flex;align-items:flex-start;gap:10px;
+  font-size:.78rem;color:var(--white2);line-height:1.5;
+  transform:translateX(0);transition:transform .3s ease,color .3s;
+}
+.card:hover .features-list li:nth-child(1){transition-delay:.02s}
+.card:hover .features-list li:nth-child(2){transition-delay:.04s}
+.card:hover .features-list li:nth-child(3){transition-delay:.06s}
+.card:hover .features-list li:hover{transform:translateX(4px);color:var(--white);}
+
+.check{
+  flex-shrink:0;width:17px;height:17px;border-radius:50%;
+  background:var(--green-dim);border:1px solid var(--green-border);
+  display:flex;align-items:center;justify-content:center;margin-top:1px;
+  transition:all .3s ease;
+}
+.features-list li:hover .check{
+  background:rgba(0,232,122,.2);
+  box-shadow:0 0 10px rgba(0,232,122,.3);
+}
+.check svg{width:8px;height:8px;}
+.card.featured .check{background:rgba(0,232,122,.15);border-color:var(--green);}
+
+.delivery-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,232,122,.06);border:1px solid var(--green-border);
+  border-radius:8px;padding:5px 11px;
+  font-size:.67rem;color:var(--green2);font-weight:500;margin-bottom:20px;
+}
+
+/* ═══ MAGNETIC CTA BUTTON ═══ */
+.cta-btn{
+  width:100%;padding:15px 20px;border-radius:14px;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:.83rem;
+  letter-spacing:.03em;cursor:pointer;border:none;
+  position:relative;overflow:hidden;
+  transition:all .5s cubic-bezier(.23,1,.32,1);
+}
+.cta-btn-outline{
+  background:transparent;border:1px solid var(--border);color:var(--white2);
+}
+.cta-btn-outline:hover{
+  border-color:var(--green-border);color:var(--white);
+  background:var(--green-dim);transform:translateY(-2px);
+}
+.cta-btn-primary{
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  color:var(--black);
+  box-shadow:0 8px 32px rgba(0,232,122,.32);
+}
+/* Liquid ripple */
+.cta-btn-primary::before{
+  content:'';position:absolute;
+  top:50%;left:var(--x,50%);
+  width:0;height:0;
+  background:rgba(255,255,255,.25);
+  border-radius:50%;transform:translate(-50%,-50%);
+  transition:width .6s ease,height .6s ease,opacity .6s ease;
+  opacity:0;
+}
+.cta-btn-primary:hover::before{width:300px;height:300px;opacity:0;}
+/* Shimmer sweep */
+.cta-btn-primary::after{
+  content:'';position:absolute;
+  top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+  transition:left .7s ease;
+}
+.cta-btn-primary:hover::after{left:100%;}
+.cta-btn-primary:hover{transform:translateY(-3px);box-shadow:0 20px 60px rgba(0,232,122,.45);}
+
+/* ═══ SECTION TITLE ═══ */
+.section-title{text-align:center;margin-bottom:56px;}
+.section-label{
+  font-family:'Space Mono',monospace;font-size:.6rem;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--green);margin-bottom:14px;
+}
+.section-h2{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(1.7rem,3.2vw,2.6rem);
+  letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;
+}
+.section-p{
+  font-size:.9rem;color:var(--white3);
+  max-width:480px;margin:0 auto;line-height:1.75;font-weight:300;
+}
+
+/* ═══ LOYALTY SECTION ═══ */
+.loyalty-section{
+  background:var(--black3);
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:96px 32px;position:relative;overflow:hidden;
+}
+.loyalty-section::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:1000px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--green-border),transparent);
+}
+.loyalty-section::after{
+  content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:1000px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--green-border),transparent);
+}
+
+.loyalty-inner{max-width:1060px;margin:0 auto;}
+
+.loyalty-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+@media(max-width:640px){.loyalty-grid{grid-template-columns:1fr;}}
+
+.loyalty-card{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:20px;padding:30px;
+  backdrop-filter:blur(10px);
+  position:relative;overflow:hidden;
+  transition:all .5s cubic-bezier(.23,1,.32,1);
+  opacity:0;transform:translateY(30px);
+}
+.loyalty-card.visible{opacity:1;transform:translateY(0);}
+.loyalty-card:hover{border-color:var(--green-border);transform:translateY(-5px);box-shadow:0 24px 70px rgba(0,0,0,.45);}
+.loyalty-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--green),transparent);
+  opacity:0;transition:opacity .5s;
+}
+.loyalty-card:hover::before{opacity:1;}
+/* Corner decoration */
+.loyalty-card::after{
+  content:'';position:absolute;
+  bottom:-20px;right:-20px;
+  width:80px;height:80px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,232,122,0.06),transparent 70%);
+  transition:all .5s ease;
+}
+.loyalty-card:hover::after{
+  width:120px;height:120px;
+  bottom:-30px;right:-30px;
+  background:radial-gradient(circle,rgba(0,232,122,0.1),transparent 70%);
+}
+
+.loyalty-icon{
+  width:46px;height:46px;border-radius:14px;
+  background:var(--green-dim);border:1px solid var(--green-border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;margin-bottom:18px;
+  transition:all .4s ease;
+}
+.loyalty-card:hover .loyalty-icon{
+  transform:scale(1.1) rotate(-5deg);
+  box-shadow:0 0 20px rgba(0,232,122,.2);
+}
+.loyalty-h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:10px;color:var(--white);}
+.loyalty-p{font-size:.78rem;color:var(--white3);line-height:1.75;margin-bottom:20px;font-weight:300;}
+
+.progress-track{height:4px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden;margin-bottom:8px;}
+.progress-fill{
+  height:100%;border-radius:2px;
+  background:linear-gradient(90deg,var(--green2),var(--green3));
+  box-shadow:0 0 12px var(--green);
+  width:0%;transition:width 1.8s cubic-bezier(.23,1,.32,1);
+}
+.progress-label{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:.6rem;color:var(--white3);}
+.progress-label .val{color:var(--green);font-weight:700;}
+
+/* ═══ TRUST BAR ═══ */
+.trust-bar{
+  display:flex;justify-content:center;align-items:center;
+  gap:0;flex-wrap:wrap;
+  padding:0 32px;max-width:1100px;margin:0 auto;
+}
+.trust-item{
+  display:flex;align-items:center;gap:10px;
+  font-size:.78rem;color:var(--white3);
+  padding:36px 28px;
+  border-right:1px solid var(--border);
+  transition:all .4s ease;position:relative;
+  overflow:hidden;
+}
+.trust-item:last-child{border-right:none;}
+.trust-item::after{
+  content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--green),transparent);
+  transition:width .4s ease;
+}
+.trust-item:hover{color:var(--white);}
+.trust-item:hover::after{width:80%;}
+.trust-item-icon{color:var(--green);font-size:1rem;}
+
+/* ═══ TOAST ═══ */
+#toast{
+  position:fixed;bottom:32px;right:32px;
+  background:rgba(10,10,15,0.95);
+  border:1px solid var(--green);border-radius:18px;
+  padding:22px 26px;max-width:310px;
+  box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 40px rgba(0,232,122,.12);
+  transform:translateX(130%);
+  transition:transform .6s cubic-bezier(.23,1,.32,1);
+  z-index:1000;backdrop-filter:blur(24px);
+}
+#toast.show{transform:translateX(0);}
+.toast-icon{font-size:1.5rem;margin-bottom:8px;}
+.toast-title{font-family:'Syne',sans-serif;font-weight:700;color:var(--green);margin-bottom:6px;font-size:.9rem;}
+.toast-msg{font-size:.75rem;color:var(--white2);line-height:1.55;}
+.toast-bar{
+  height:2px;background:rgba(0,232,122,.2);
+  border-radius:2px;margin-top:14px;overflow:hidden;
+}
+.toast-bar-fill{
+  height:100%;width:100%;
+  background:linear-gradient(90deg,var(--green2),var(--green3));
+  transform-origin:left;
+  animation:toastTimer 4s linear forwards;
+}
+@keyframes toastTimer{to{transform:scaleX(0);transform-origin:right;}}
+
+/* ═══ INSTALLMENT ═══ */
+.installment-block{
+  margin-top:20px;border-radius:14px;
+  border:1px solid rgba(255,180,0,.25);
+  background:linear-gradient(135deg,rgba(255,180,0,.06),rgba(255,140,0,.03));
+  overflow:hidden;
+}
+.installment-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;cursor:pointer;user-select:none;gap:10px;
+  transition:background .3s;
+}
+.installment-header:hover{background:rgba(255,180,0,.04);}
+.installment-header-left{display:flex;align-items:center;gap:8px;}
+.installment-icon{
+  width:28px;height:28px;border-radius:8px;
+  background:rgba(255,180,0,.12);border:1px solid rgba(255,180,0,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;flex-shrink:0;
+}
+.installment-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.73rem;color:var(--gold);letter-spacing:.01em;}
+.installment-subtitle{font-size:.62rem;color:rgba(255,180,0,.6);font-weight:300;margin-top:1px;}
+.installment-arrow{color:rgba(255,180,0,.5);font-size:.65rem;transition:transform .4s cubic-bezier(.23,1,.32,1);flex-shrink:0;}
+.installment-block.open .installment-arrow{transform:rotate(180deg);}
+.installment-body{max-height:0;overflow:hidden;transition:max-height .6s cubic-bezier(.23,1,.32,1);}
+.installment-block.open .installment-body{max-height:320px;}
+.installment-inner{padding:0 16px 16px;border-top:1px solid rgba(255,180,0,.1);}
+.installment-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);
+}
+.installment-row:last-child{border-bottom:none;}
+.installment-label{font-size:.68rem;color:var(--white3);font-weight:300;display:flex;align-items:center;gap:6px;}
+.installment-label .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.5;flex-shrink:0;}
+.installment-val{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--gold);font-weight:700;}
+.installment-warning{
+  margin-top:12px;padding:8px 12px;border-radius:9px;
+  background:rgba(255,60,60,.06);border:1px solid rgba(255,60,60,.15);
+  font-size:.65rem;color:rgba(255,100,100,.85);line-height:1.5;
+  display:flex;gap:6px;align-items:flex-start;
+}
+.installment-warning-icon{flex-shrink:0;margin-top:1px;}
+.first-pay-highlight{
+  font-family:'Syne',sans-serif;font-size:.7rem;font-weight:700;
+  padding:4px 10px;border-radius:7px;
+  background:rgba(255,180,0,.15);color:var(--gold);border:1px solid rgba(255,180,0,.25);
+}
+
+/* ═══ FLOATING LABEL (new) ═══ */
+.floating-cta{
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);
+  z-index:100;
+  background:rgba(5,5,8,0.85);
+  border:1px solid var(--green-border);
+  border-radius:100px;
+  padding:12px 28px;
+  display:flex;align-items:center;gap:12px;
+  backdrop-filter:blur(20px);
+  box-shadow:0 16px 60px rgba(0,0,0,.5),0 0 30px rgba(0,232,122,.1);
+  transition:transform .6s cubic-bezier(.23,1,.32,1);
+  font-size:.78rem;color:var(--white2);
+  pointer-events:none;
+  white-space:nowrap;
+}
+.floating-cta.visible{transform:translateX(-50%) translateY(0);}
+.floating-cta-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 2s infinite;}
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* ═══ RTL ═══ */
+[dir="rtl"] .logo::after{background:linear-gradient(270deg,var(--green),transparent);}
+[dir="rtl"] .features-list li{flex-direction:row-reverse;text-align:right;}
+[dir="rtl"] .card-badge,[dir="rtl"] .card-badge-dim{flex-direction:row-reverse;}
+[dir="rtl"] .delivery-badge{flex-direction:row-reverse;}
+[dir="rtl"] .installment-header{flex-direction:row-reverse;}
+[dir="rtl"] .installment-header-left{flex-direction:row-reverse;}
+[dir="rtl"] .installment-row{flex-direction:row-reverse;}
+[dir="rtl"] .installment-label{flex-direction:row-reverse;}
+[dir="rtl"] .progress-label{flex-direction:row-reverse;}
+[dir="rtl"] .trust-item{flex-direction:row-reverse;}
+[dir="rtl"] .price-wrap{flex-direction:row-reverse;justify-content:flex-end;}
+[dir="rtl"] .trust-item{border-right:none;border-left:1px solid var(--border);}
+[dir="rtl"] .trust-item:last-child{border-left:none;}
+[dir="rtl"] .status-pill{flex-direction:row-reverse;}
+[lang="ar"] .card-desc,[lang="ar"] .loyalty-p,[lang="ar"] .features-list li,[lang="ar"] .hero-sub{font-size:clamp(.83rem,1.1vw,.93rem);line-height:1.9;}
+[lang="ar"] .hero-h1{font-size:clamp(1.7rem,3.2vw,3rem);}
+
+/* ═══ MOBILE ═══ */
+@media(max-width:640px){
+  nav{padding:14px 20px;}
+  .lang-btn{padding:4px 10px;font-size:.68rem;}
+  #toast{right:16px;bottom:16px;left:16px;max-width:none;}
+  .pricing-section{padding:0 16px 70px;}
+  .loyalty-section{padding:72px 16px;}
+  .status-pill{display:none;}
+  .trust-bar{flex-direction:column;}
+  .trust-item{border-right:none;border-bottom:1px solid var(--border);width:100%;justify-content:center;}
+  .trust-item:last-child{border-bottom:none;}
+  .stats-bar{flex-direction:column;gap:2px;}
+  .stat-item:first-child{border-radius:18px 18px 0 0;}
+  .stat-item:last-child{border-radius:0 0 18px 18px;}
+  .floating-cta{display:none;}
+}
+
+/* ═══ SELECTION ═══ */
+::selection{background:rgba(0,232,122,.2);color:var(--green);}
+</style>
+</head>
+<body>
+
+<!-- Scroll Progress -->
+<div id="scroll-progress"></div>
+
+<!-- Particle Canvas -->
+<canvas id="particle-canvas"></canvas>
+
+<div class="ambient ambient-1"></div>
+<div class="ambient ambient-2"></div>
+<div class="ambient ambient-3"></div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="logo font-syne">digital<span>Fler</span></div>
+  <div class="nav-right">
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      <span style="font-size:.6rem;letter-spacing:.12em;" data-i18n="statusText">AVAILABLE FOR PROJECTS</span>
+    </div>
+    <div class="lang-switcher" id="langSwitch">
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="fr">FR</button>
+      <button class="lang-btn" data-lang="ar">AR</button>
+      <button class="lang-btn" data-lang="es">ES</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <div class="hero-phrase">
+    <div class="hero-tag"><div class="hero-tag-dot"></div><span data-i18n="tag"></span></div>
+    <h1 class="hero-h1 font-syne">
+      <span class="line"><span class="line-inner" data-i18n="h1a"></span></span>
+      <span class="line"><span class="line-inner accent" data-text="" data-i18n="h1b"></span></span>
+      <span class="line"><span class="line-inner" data-i18n="h1c"></span></span>
+    </h1>
+    <p class="hero-sub" data-i18n="heroSub"></p>
+    <div class="scroll-indicator">
+      <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
+      <span data-i18n="scrollText">Scroll to explore</span>
+    </div>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-item">
+      <div class="stat-num" data-count="120">0</div>
+      <div class="stat-label" data-i18n="stat1">Projects Delivered</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-count="98">0</div>
+      <div class="stat-label" data-i18n="stat2">Client Satisfaction %</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-count="4">0</div>
+      <div class="stat-label" data-i18n="stat3">Languages Supported</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-count="5">0</div>
+      <div class="stat-label" data-i18n="stat4">Years of Excellence</div>
+    </div>
+  </div>
+
+  <!-- CATEGORY FILTER -->
+  <div class="filter-wrap" id="filterWrap">
+    <button class="cat-btn active" data-cat="websites">
+      <span class="cat-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <path d="M3 9h18"/>
+          <circle cx="7.5" cy="6" r="0.8" fill="currentColor" stroke="none"/>
+          <circle cx="10.5" cy="6" r="0.8" fill="currentColor" stroke="none"/>
+          <circle cx="13.5" cy="6" r="0.8" fill="currentColor" stroke="none"/>
+          <path d="M7 14h4M7 17h6" stroke-width="1.4"/>
+        </svg>
+      </span>
+      <span data-i18n="catWeb"></span>
+    </button>
+    <button class="cat-btn" data-cat="ecommerce">
+      <span class="cat-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 01-8 0"/>
+        </svg>
+      </span>
+      <span data-i18n="catEcom"></span>
+    </button>
+    <button class="cat-btn" data-cat="apps">
+      <span class="cat-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="7" y="2" width="10" height="20" rx="3"/>
+          <circle cx="12" cy="18.5" r="1" fill="currentColor" stroke="none"/>
+          <line x1="10" y1="5.5" x2="14" y2="5.5" stroke-width="1.4"/>
+        </svg>
+      </span>
+      <span data-i18n="catApp"></span>
+    </button>
+  </div>
+
+  <!-- PRICING CARDS -->
+  <section class="pricing-section">
+    <div class="cards-grid" id="cardsGrid"></div>
+  </section>
+
+  <!-- LOYALTY SECTION -->
+  <section class="loyalty-section">
+    <div class="loyalty-inner">
+      <div class="section-title">
+        <div class="section-label" data-i18n="loyaltyLabel"></div>
+        <h2 class="section-h2 font-syne" data-i18n="loyaltyH2"></h2>
+        <p class="section-p" data-i18n="loyaltySub"></p>
+      </div>
+      <div class="loyalty-grid" id="loyaltyGrid">
+        <div class="loyalty-card">
+          <div class="loyalty-icon">🔁</div>
+          <h3 class="loyalty-h3 font-syne" data-i18n="l1h"></h3>
+          <p class="loyalty-p" data-i18n="l1p"></p>
+          <div class="progress-track"><div class="progress-fill" data-progress="70"></div></div>
+          <div class="progress-label"><span data-i18n="l1s"></span><span class="val">Up to 50%</span></div>
+        </div>
+        <div class="loyalty-card">
+          <div class="loyalty-icon">✏️</div>
+          <h3 class="loyalty-h3 font-syne" data-i18n="l2h"></h3>
+          <p class="loyalty-p" data-i18n="l2p"></p>
+          <div class="progress-track"><div class="progress-fill" data-progress="45"></div></div>
+          <div class="progress-label"><span data-i18n="l2s"></span><span class="val">10% from R5</span></div>
+        </div>
+        <div class="loyalty-card">
+          <div class="loyalty-icon">🤝</div>
+          <h3 class="loyalty-h3 font-syne" data-i18n="l3h"></h3>
+          <p class="loyalty-p" data-i18n="l3p"></p>
+          <div class="progress-track"><div class="progress-fill" data-progress="35"></div></div>
+          <div class="progress-label"><span data-i18n="l3s"></span><span class="val">Up to 35%</span></div>
+        </div>
+        <div class="loyalty-card">
+          <div class="loyalty-icon">💎</div>
+          <h3 class="loyalty-h3 font-syne" data-i18n="l4h"></h3>
+          <p class="loyalty-p" data-i18n="l4p"></p>
+          <div class="progress-track"><div class="progress-fill" data-progress="25"></div></div>
+          <div class="progress-label"><span data-i18n="l4s"></span><span class="val">25% off</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST BAR -->
+  <div class="trust-bar">
+    <div class="trust-item"><span class="trust-item-icon">✓</span><span data-i18n="t1"></span></div>
+    <div class="trust-item"><span class="trust-item-icon">⚡</span><span data-i18n="t2"></span></div>
+    <div class="trust-item"><span class="trust-item-icon">🔒</span><span data-i18n="t3"></span></div>
+    <div class="trust-item"><span class="trust-item-icon">💬</span><span data-i18n="t4"></span></div>
+    <div class="trust-item"><span class="trust-item-icon">🌍</span><span data-i18n="t5"></span></div>
+  </div>
+</main>
+
+<!-- FLOATING CTA -->
+<div class="floating-cta" id="floatingCta">
+  <div class="floating-cta-dot"></div>
+  <span data-i18n="floatingCta">Ready to start? Choose your package above ↑</span>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <div class="toast-icon">✅</div>
+  <div class="toast-title" data-i18n="toastTitle"></div>
+  <div class="toast-msg" data-i18n="toastMsg"></div>
+  <div class="toast-bar"><div class="toast-bar-fill" id="toastBarFill"></div></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// TRANSLATIONS
+// ══════════════════════════════════════════════
+const i18n = {
+  en:{
+    tag:'Pricing 2026 — Crafted for Ambition',
+    h1a:"We don't just build websites.",
+    h1b:'We build digital experiences',
+    h1c:'that grow businesses.',
+    heroSub:'Choose your path. Every package is engineered to deliver results — not just designs.',
+    scrollText:'Scroll to explore',
+    statusText:'AVAILABLE FOR PROJECTS',
+    stat1:'Projects Delivered',stat2:'Client Satisfaction %',stat3:'Languages Supported',stat4:'Years of Excellence',
+    catWeb:'Websites',catEcom:'E-commerce',catApp:'Mobile Apps',
+    loyaltyLabel:'Rewards System',
+    loyaltyH2:'Built on loyalty. Rewarded for growth.',
+    loyaltySub:"Every collaboration deepens the partnership. Here's how we reward your trust.",
+    l1h:'Cumulative Loyalty Discount',l1p:'Every service you order earns you +5% off — stacking up to a maximum of 50% lifetime discount.',l1s:'5% per order',
+    l2h:'Smart Revision Policy',l2p:'Normal revisions are included. From the 5th revision onward, you only pay 10% of the package cost.',l2s:'Free revisions',
+    l3h:'Referral Reward',l3p:'Refer a paying client and receive up to 35% off your next service.',l3s:'Per referral',
+    l4h:'Returning Client Rate',l4p:'Returning clients ordering the same category pay only 75% of the original price — automatically applied.',l4s:'Returning order',
+    t1:'100% Satisfaction Guarantee',t2:'Fast Delivery',t3:'Secure & Reliable',t4:'24/7 Support',t5:'Multi-Language Ready',
+    toastTitle:'Request Prepared!',toastMsg:'Your request was prepared successfully. Redirecting to WhatsApp — our team will respond quickly.',
+    floatingCta:'Ready to start? Choose your package ↑',
+    inst_title:'Installment Plan Available',inst_sub:'Pay in 6 easy steps',
+    inst_first:'Pay now (50%)',inst_monthly:'Monthly × 5 months',
+    inst_start:'Counter starts after delivery',inst_warn:'⚠ Non-payment results in immediate project suspension.',
+  },
+  fr:{
+    tag:"Tarifs 2026 — Créé pour l'Ambition",
+    h1a:'Nous ne créons pas que des sites web.',
+    h1b:'Nous créons des expériences digitales',
+    h1c:'qui font croître les entreprises.',
+    heroSub:'Choisissez votre voie. Chaque forfait est conçu pour des résultats concrets.',
+    scrollText:'Défiler pour explorer',
+    statusText:'DISPONIBLE POUR PROJETS',
+    stat1:'Projets Livrés',stat2:'Satisfaction Client %',stat3:'Langues Supportées',stat4:"Années d'Excellence",
+    catWeb:'Sites Web',catEcom:'E-commerce',catApp:'Applications Mobiles',
+    loyaltyLabel:'Programme de Fidélité',
+    loyaltyH2:'Basé sur la fidélité. Récompensé pour la croissance.',
+    loyaltySub:'Chaque collaboration approfondit le partenariat.',
+    l1h:'Remise Fidélité Cumulative',l1p:"Chaque commande vous offre +5% de remise — jusqu'à 50% de remise à vie.",l1s:'5% par commande',
+    l2h:'Politique de Révision Intelligente',l2p:"Les révisions normales sont incluses. Dès la 5ème, vous ne payez que 10% du forfait.",l2s:'Révisions gratuites',
+    l3h:'Programme de Parrainage',l3p:"Recommandez un client payant et obtenez jusqu'à 35% de réduction.",l3s:'Par parrainage',
+    l4h:'Tarif Client Fidèle',l4p:'Les clients fidèles paient seulement 75% du prix original — appliqué automatiquement.',l4s:'Commande retour',
+    t1:'Satisfaction 100% Garantie',t2:'Livraison Rapide',t3:'Sécurisé & Fiable',t4:'Support 24/7',t5:'Multilingue',
+    toastTitle:'Demande Préparée!',toastMsg:'Votre demande a été préparée. Redirection vers WhatsApp.',
+    floatingCta:'Prêt à commencer? Choisissez votre forfait ↑',
+    inst_title:'Plan de Paiement Disponible',inst_sub:'Payez en 6 étapes faciles',
+    inst_first:'À payer maintenant (50%)',inst_monthly:'Mensuel × 5 mois',
+    inst_start:'Compteur démarre après livraison',inst_warn:'⚠ Le non-paiement entraîne la suspension immédiate.',
+  },
+  ar:{
+    tag:'أسعار 2026 — صُممت للطموح',
+    h1a:'نحن لا نبني مواقع فقط.',
+    h1b:'نبني تجارب رقمية',
+    h1c:'تنمّي الأعمال.',
+    heroSub:'اختر مسارك. كل باقة مصممة لتحقيق نتائج حقيقية، لا مجرد تصاميم.',
+    scrollText:'مرر للاستكشاف',
+    statusText:'متاح للمشاريع',
+    stat1:'مشروع مُسلَّم',stat2:'رضا العملاء %',stat3:'لغات مدعومة',stat4:'سنوات من التميز',
+    catWeb:'المواقع الإلكترونية',catEcom:'التجارة الإلكترونية',catApp:'تطبيقات الجوال',
+    loyaltyLabel:'نظام المكافآت',
+    loyaltyH2:'مبني على الولاء. مكافأة على النمو.',
+    loyaltySub:'كل تعاون يعمّق الشراكة. إليك كيف نكافئ ثقتك.',
+    l1h:'خصم الولاء التراكمي',l1p:'كل خدمة تطلبها تمنحك 5% خصم إضافي — حتى 50% خصم مدى الحياة.',l1s:'5% لكل طلب',
+    l2h:'سياسة التعديلات الذكية',l2p:'التعديلات العادية مشمولة. من التعديل الخامس تدفع فقط 10% من قيمة الباقة.',l2s:'تعديلات مجانية',
+    l3h:'مكافأة الإحالة',l3p:'أحل عميلًا حقيقيًا واحصل على خصم يصل إلى 35% على خدمتك التالية.',l3s:'لكل إحالة',
+    l4h:'سعر العميل المتكرر',l4p:'العملاء المتكررون لنفس الفئة يدفعون 75% فقط من السعر الأصلي — يُطبَّق تلقائيًا.',l4s:'طلب متكرر',
+    t1:'ضمان رضا 100%',t2:'تسليم سريع',t3:'آمن وموثوق',t4:'دعم 24/7',t5:'دعم متعدد اللغات',
+    toastTitle:'تم تحضير طلبك!',toastMsg:'تم تحضير طلبك بنجاح. جاري التوجيه إلى واتساب — فريقنا سيرد بسرعة.',
+    floatingCta:'جاهز للبدء؟ اختر باقتك ↑',
+    inst_title:'التقسيط متاح',inst_sub:'ادفع على 6 مراحل سهلة',
+    inst_first:'ادفع الآن (50%)',inst_monthly:'شهريًا × 5 أشهر',
+    inst_start:'العداد يبدأ بعد التسليم النهائي',inst_warn:'⚠ عدم السداد يؤدي إلى توقيف المشروع فورًا.',
+  },
+  es:{
+    tag:'Precios 2026 — Diseñado para la Ambición',
+    h1a:'No solo construimos sitios web.',
+    h1b:'Construimos experiencias digitales',
+    h1c:'que hacen crecer negocios.',
+    heroSub:'Elige tu camino. Cada paquete está diseñado para entregar resultados reales.',
+    scrollText:'Desplázate para explorar',
+    statusText:'DISPONIBLE PARA PROYECTOS',
+    stat1:'Proyectos Entregados',stat2:'Satisfacción del Cliente %',stat3:'Idiomas Soportados',stat4:'Años de Excelencia',
+    catWeb:'Sitios Web',catEcom:'E-commerce',catApp:'Apps Móviles',
+    loyaltyLabel:'Sistema de Recompensas',
+    loyaltyH2:'Construido en lealtad. Recompensado por crecer.',
+    loyaltySub:'Cada colaboración profundiza la alianza. Así recompensamos tu confianza.',
+    l1h:'Descuento de Lealtad Acumulativo',l1p:'Cada servicio te da +5% de descuento — apilable hasta 50% de descuento de por vida.',l1s:'5% por pedido',
+    l2h:'Política de Revisiones Inteligente',l2p:'Revisiones normales incluidas. Desde la 5ª solo pagas el 10% del paquete.',l2s:'Revisiones gratis',
+    l3h:'Recompensa por Referidos',l3p:'Refiere un cliente pagador y recibe hasta 35% de descuento en tu próximo servicio.',l3s:'Por referido',
+    l4h:'Tarifa Cliente Habitual',l4p:'Clientes habituales del mismo tipo pagan solo el 75% del precio original — aplicado automáticamente.',l4s:'Pedido de regreso',
+    t1:'Garantía de Satisfacción 100%',t2:'Entrega Rápida',t3:'Seguro y Confiable',t4:'Soporte 24/7',t5:'Multilingüe',
+    toastTitle:'¡Solicitud Preparada!',toastMsg:'Tu solicitud fue preparada con éxito. Redirigiendo a WhatsApp.',
+    floatingCta:'¿Listo para empezar? Elige tu paquete ↑',
+    inst_title:'Plan de Pago Disponible',inst_sub:'Paga en 6 pasos fáciles',
+    inst_first:'Pagar ahora (50%)',inst_monthly:'Mensual × 5 meses',
+    inst_start:'Contador inicia tras entrega',inst_warn:'⚠ El impago resulta en suspensión inmediata del proyecto.',
+  }
+};
+
+// ══════════════════════════════════════════════
+// PACKAGES
+// ══════════════════════════════════════════════
+const packages = {
+  websites:[
+    {tier:{en:'Starter',fr:'Débutant',ar:'مبتدئ',es:'Inicial'},name:{en:'Launch',fr:'Lancement',ar:'إطلاق',es:'Lanzamiento'},
+    desc:{en:'Perfect for individuals and small businesses ready to establish a credible online presence.',fr:"Idéal pour les particuliers et les petites entreprises souhaitant établir une présence en ligne crédible.",ar:'مثالي للأفراد والشركات الصغيرة الراغبة في بناء حضور رقمي موثوق.',es:'Perfecto para individuos y pequeñas empresas listas para establecer una presencia en línea creíble.'},
+    price:'299',priceNote:{en:'Starting from',fr:'À partir de',ar:'ابتداءً من',es:'Desde'},
+    delivery:{en:'10–14 days',fr:'10–14 jours',ar:'10–14 يوم',es:'10–14 días'},
+    badge:null,featured:false,
+    cta:{en:'Start My Project',fr:'Démarrer Mon Projet',ar:'ابدأ مشروعي',es:'Iniciar Mi Proyecto'},
+    features:{en:['Elegant responsive design (5–7 pages)','Mobile-first performance optimization','On-page SEO setup & meta configuration','Contact form & Google Maps integration','SSL security & fast hosting setup','WhatsApp chat button integration','2 revision rounds included','30-day post-launch support'],
+    fr:['Design responsive élégant (5–7 pages)','Optimisation mobile en priorité','Configuration SEO on-page & méta','Formulaire de contact & intégration Google Maps','SSL & hébergement rapide','Bouton WhatsApp intégré','2 cycles de révisions inclus','Support 30 jours après lancement'],
+    ar:['تصميم متجاوب أنيق (5-7 صفحات)','تحسين الأداء للهاتف أولاً','إعداد SEO والميتا داتا','نموذج تواصل وخرائط جوجل','شهادة SSL وإعداد استضافة سريعة','زر واتساب مدمج','جولتان من التعديلات','دعم 30 يوم بعد الإطلاق'],
+    es:['Diseño responsive elegante (5–7 páginas)','Optimización mobile-first','Configuración SEO on-page y meta','Formulario de contacto e integración Google Maps','SSL y configuración de hosting rápido','Botón de chat WhatsApp','2 rondas de revisión incluidas','Soporte 30 días post-lanzamiento']}},
+    {tier:{en:'Professional',fr:'Professionnel',ar:'احترافي',es:'Profesional'},name:{en:'Elevate',fr:'Élever',ar:'ارتقاء',es:'Elevar'},
+    desc:{en:'For growing brands that need a powerful digital identity with advanced functionality.',fr:"Pour les marques en croissance ayant besoin d'une identité numérique puissante.",ar:'للعلامات التجارية النامية التي تحتاج إلى هوية رقمية قوية مع وظائف متقدمة.',es:'Para marcas en crecimiento que necesitan una identidad digital poderosa con funcionalidad avanzada.'},
+    price:'699',priceNote:{en:'Starting from',fr:'À partir de',ar:'ابتداءً من',es:'Desde'},
+    delivery:{en:'14–21 days',fr:'14–21 jours',ar:'14–21 يوم',es:'14–21 días'},
+    badge:{en:'Most Popular',fr:'Plus Populaire',ar:'الأكثر طلباً',es:'Más Popular'},featured:true,
+    cta:{en:'Build My Brand',fr:'Construire Ma Marque',ar:'ابنِ علامتي',es:'Construir Mi Marca'},
+    features:{en:['Premium custom UI/UX design (up to 12 pages)','Advanced animations & micro-interactions','Full CMS integration (manage content yourself)','Multi-language support (AR, EN, FR)','Blog system with SEO optimization','Advanced performance & Core Web Vitals','Analytics dashboard integration','WhatsApp & live chat system','4 revision rounds included','60-day premium support'],
+    fr:["Design UI/UX premium sur mesure (jusqu'à 12 pages)",'Animations avancées & micro-interactions','Intégration CMS complète','Support multi-langue','Blog avec SEO optimisé','Performance avancée & Core Web Vitals','Intégration tableau de bord analytics','Système WhatsApp & live chat','4 cycles de révisions inclus','Support premium 60 jours'],
+    ar:['تصميم UI/UX مميز (حتى 12 صفحة)','حركات متقدمة وتفاعلات دقيقة','دمج CMS كامل لإدارة المحتوى','دعم متعدد اللغات','نظام مدونة محسّن لمحركات البحث','أداء متقدم ومعايير Core Web Vitals','لوحة تحليلات متكاملة','نظام واتساب ودردشة مباشرة','4 جولات تعديل','دعم مميز 60 يوماً'],
+    es:['Diseño UI/UX personalizado premium (hasta 12 páginas)','Animaciones avanzadas y micro-interacciones','Integración CMS completa','Soporte multi-idioma','Sistema de blog con SEO','Rendimiento avanzado y Core Web Vitals','Integración de dashboard de analytics','Sistema WhatsApp y chat en vivo','4 rondas de revisión','Soporte premium 60 días']}},
+    {tier:{en:'Premium',fr:'Premium',ar:'بريميوم',es:'Premium'},name:{en:'Dominate',fr:'Dominer',ar:'هيمنة',es:'Dominar'},
+    desc:{en:'The complete digital powerhouse for established brands demanding excellence.',fr:"La solution digitale complète pour les marques établies exigeant l'excellence.",ar:'الحل الرقمي الشامل للعلامات التجارية الراسخة التي تسعى للتميز.',es:'La solución digital completa para marcas establecidas que exigen excelencia.'},
+    price:'1,499',priceNote:{en:'Starting from',fr:'À partir de',ar:'ابتداءً من',es:'Desde'},
+    delivery:{en:'21–30 days',fr:'21–30 jours',ar:'21–30 يوم',es:'21–30 días'},
+    badge:{en:'Full Power',fr:'Pleine Puissance',ar:'القوة الكاملة',es:'Máximo Poder'},featured:false,installment:true,
+    cta:{en:'Launch My Business',fr:'Lancer Mon Business',ar:'أطلق عملي',es:'Lanzar Mi Negocio'},
+    features:{en:['Fully custom design system & brand identity','Unlimited pages with custom architecture','Advanced CMS + team management dashboard','Custom animations (GSAP-level quality)','Full SEO strategy & structured data','Multi-language with RTL Arabic support','Performance score 95+ guaranteed','Security hardening & backup system','Social media & ad tracking integration','Unlimited revisions','90-day dedicated support + maintenance'],
+    fr:['Système de design & identité de marque sur mesure','Pages illimitées avec architecture personnalisée','CMS avancé + tableau de bord équipe','Animations personnalisées (qualité GSAP)','Stratégie SEO complète & données structurées','Multi-langue avec support RTL arabe','Score performance 95+ garanti','Sécurisation & système de sauvegarde','Intégration réseaux sociaux & tracking pub','Révisions illimitées','Support dédié 90 jours + maintenance'],
+    ar:['نظام تصميم مخصص وهوية العلامة التجارية','صفحات غير محدودة بهيكلية مخصصة','CMS متقدم + لوحة إدارة الفريق','رسوم متحركة مخصصة (جودة GSAP)','استراتيجية SEO كاملة وبيانات منظمة','دعم متعدد اللغات مع RTL العربي','ضمان نتيجة أداء 95+','تقوية الأمان ونظام النسخ الاحتياطي','دمج وسائل التواصل وتتبع الإعلانات','تعديلات غير محدودة','دعم مخصص 90 يوماً + صيانة'],
+    es:['Sistema de diseño personalizado e identidad de marca','Páginas ilimitadas con arquitectura personalizada','CMS avanzado + panel de gestión de equipo','Animaciones personalizadas (calidad GSAP)','Estrategia SEO completa y datos estructurados','Multi-idioma con soporte RTL árabe','Puntuación de rendimiento 95+ garantizada','Hardening de seguridad y sistema de backup','Integración redes sociales y tracking de ads','Revisiones ilimitadas','Soporte dedicado 90 días + mantenimiento']}}
+  ],
+  ecommerce:[
+    {tier:{en:'Starter',fr:'Débutant',ar:'مبتدئ',es:'Inicial'},name:{en:'Shop',fr:'Boutique',ar:'متجر',es:'Tienda'},
+    desc:{en:'Launch your online store fast with everything you need to start selling.',fr:"Lancez votre boutique en ligne rapidement avec tout ce qu'il faut pour commencer à vendre.",ar:'أطلق متجرك الإلكتروني بسرعة مع كل ما تحتاجه للبدء في البيع.',es:'Lanza tu tienda en línea rápido con todo lo que necesitas para empezar a vender.'},
+    price:'599',priceNote:{en:'Starting from',fr:'À partir de',ar:'ابتداءً من',es:'Desde'},
+    delivery:{en:'14–18 days',fr:'14–18 jours',ar:'14–18 يوم',es:'14–18 días'},
+    badge:null,featured:false,
+    cta:{en:'Start Selling',fr:'Commencer à Vendre',ar:'ابدأ البيع',es:'Empezar a Vender'},
+    features:{en:['Up to 50 products with full setup','Secure payment gateway integration','Mobile-optimized shopping experience','Inventory & order management','Product SEO optimization','Customer reviews system','Abandoned cart recovery','2 revision rounds + 30-day support'],
+    fr:["Jusqu'à 50 produits avec configuration complète",'Intégration passerelle de paiement sécurisée','Expérience shopping optimisée mobile','Gestion inventaire & commandes','SEO produits optimisé','Système avis clients','Récupération panier abandonné','2 révisions + support 30 jours'],
+    ar:['حتى 50 منتج مع إعداد كامل','دمج بوابة دفع آمنة','تجربة تسوق محسّنة للهاتف','إدارة المخزون والطلبات','تحسين SEO للمنتجات','نظام تقييمات العملاء','استرداد سلة التسوق المتروكة','جولتان تعديل + دعم 30 يوماً'],
+    es:['Hasta 50 productos con configuración completa','Integración de pasarela de pago segura','Experiencia de compra optimizada para móvil','Gestión de inventario y pedidos','SEO de productos optimizado','Sistema de reseñas de clientes','Recuperación de carrito abandonado','2 rondas de revisión + soporte 30 días']}},
+    {tier:{en:'Professional',fr:'Professionnel',ar:'احترافي',es:'Profesional'},name:{en:'Market',fr:'Marché',ar:'سوق',es:'Mercado'},
+    desc:{en:'A conversion-optimized store built to scale your revenue intelligently.',fr:'Une boutique optimisée pour la conversion, conçue pour faire croître vos revenus intelligemment.',ar:'متجر محسّن للتحويل مُصمم لتنمية إيراداتك بذكاء.',es:'Una tienda optimizada para la conversión diseñada para escalar tus ingresos inteligentemente.'},
+    price:'1,199',priceNote:{en:'Starting from',fr:'À partir de',ar:'ابتداءً من',es:'Desde'},
+    delivery:{en:'18–28 days',fr:'18–28 jours',ar:'18–28 يوم',es:'18–28 días'},
+    badge:{en:'Best ROI',fr:'Meilleur ROI',ar:'أفضل عائد',es:'Mejor ROI'},featured:true,installment:true,
+    cta:{en:'Build My Store',fr:'Construire Ma Boutique',ar:'ابنِ متجري',es:'Construir Mi Tienda'},
+    features:{en:['Unlimited products with advanced filtering','Multi-currency & multi-language support','Advanced analytics & sales dashboard','Upsell, cross-sell & bundle systems','Email marketing integration','Flash sales & discount engine','Customer loyalty points system','Advanced SEO & Google Shopping','Live chat & customer support portal','4 revisions + 60-day support'],
+    fr:['Produits illimités avec filtres avancés','Support multi-devises & multi-langue','Analytics avancés & tableau de bord ventes','Systèmes upsell, cross-sell & bundle','Intégration email marketing','Ventes flash & moteur de remises','Système de points fidélité clients','SEO avancé & Google Shopping','Live chat & portail support client','4 révisions + support 60 jours'],
+    ar:['منتجات غير محدودة مع فلترة متقدمة','دعم متعدد العملات واللغات','تحليلات متقدمة ولوحة مبيعات','أنظمة البيع الإضافي والمرتبط','دمج التسويق الإلكتروني','مبيعات فلاش ومحرك الخصومات','نظام نقاط الولاء للعملاء','SEO متقدم وGoogle Shopping','دردشة مباشرة وبوابة دعم','4 تعديلات + دعم 60 يوماً'],
+    es:['Productos ilimitados con filtrado avanzado','Soporte multi-moneda y multi-idioma','Analytics avanzados y dashboard de ventas','Sistemas upsell, cross-sell y bundle','Integración de email marketing','Ventas flash y motor de descuentos','Sistema de puntos de fidelidad','SEO avanzado y Google Shopping','Chat en vivo y portal de soporte','4 revisiones + soporte 60 días']}},
+    {tier:{en:'Premium',fr:'Premium',ar:'بريميوم',es:'Premium'},name:{en:'Empire',fr:'Empire',ar:'إمبراطورية',es:'Imperio'},
+    desc:{en:'Enterprise-level e-commerce built for serious revenue and brand dominance.',fr:'E-commerce de niveau entreprise conçu pour des revenus sérieux et la domination de marque.',ar:'تجارة إلكترونية بمستوى المؤسسات مُصممة لإيرادات جادة وهيمنة العلامة التجارية.',es:'E-commerce de nivel empresarial construido para ingresos serios y dominio de marca.'},
+    price:'2,499',priceNote:{en:'Starting from',fr:'À partir de',ar:'ابتداءً من',es:'Desde'},
+    delivery:{en:'28–40 days',fr:'28–40 jours',ar:'28–40 يوم',es:'28–40 días'},
+    badge:{en:'Enterprise',fr:'Entreprise',ar:'مؤسسي',es:'Empresa'},featured:false,installment:true,
+    cta:{en:'Build My Empire',fr:'Construire Mon Empire',ar:'ابنِ إمبراطوريتي',es:'Construir Mi Imperio'},
+    features:{en:['Custom-built storefront with unique UX','B2B & B2C hybrid commerce support','AI-powered product recommendations','Advanced inventory & supplier management','Full ERP/CRM integration','Multi-store management dashboard','Custom loyalty & rewards engine','Full SEO suite + performance guarantee','Security & fraud detection system','Unlimited revisions','90-day premium support + SLA guarantee'],
+    fr:['Vitrine sur mesure avec UX unique','Support commerce hybride B2B & B2C','Recommandations produits IA','Gestion avancée inventaire & fournisseurs','Intégration ERP/CRM complète','Tableau de bord multi-boutiques','Moteur fidélité & récompenses sur mesure','Suite SEO complète + garantie performance','Système sécurité & détection fraude','Révisions illimitées','Support premium 90 jours + garantie SLA'],
+    ar:['واجهة متجر مخصصة بتجربة مستخدم فريدة','دعم التجارة الهجينة B2B وB2C','توصيات المنتجات بالذكاء الاصطناعي','إدارة متقدمة للمخزون والموردين','دمج ERP/CRM كامل','لوحة إدارة متعددة المتاجر','محرك ولاء ومكافآت مخصص','حزمة SEO كاملة + ضمان الأداء','نظام أمان وكشف الاحتيال','تعديلات غير محدودة','دعم مميز 90 يوماً + ضمان SLA'],
+    es:['Tienda a medida con UX único','Soporte comercio híbrido B2B y B2C','Recomendaciones de productos con IA','Gestión avanzada de inventario y proveedores','Integración ERP/CRM completa','Panel de gestión multi-tienda','Motor de fidelidad y recompensas personalizado','Suite SEO completa + garantía de rendimiento','Sistema de seguridad y detección de fraude','Revisiones ilimitadas','Soporte premium 90 días + garantía SLA']}}
+  ],
+  apps:[
+    {tier:{en:'Starter',fr:'Débutant',ar:'مبتدئ',es:'Inicial'},name:{en:'Launch App',fr:'App Lancement',ar:'تطبيق الإطلاق',es:'App de Lanzamiento'},
+    desc:{en:'Your MVP mobile app — validate your idea and get to market quickly.',fr:'Votre application mobile MVP — validez votre idée et arrivez rapidement sur le marché.',ar:'تطبيقك المحمول للـ MVP — تحقق من فكرتك واصل إلى السوق بسرعة.',es:'Tu app móvil MVP — valida tu idea y llega al mercado rápidamente.'},
+    price:'1,299',priceNote:{en:'Starting from',fr:'À partir de',ar:'ابتداءً من',es:'Desde'},
+    delivery:{en:'21–30 days',fr:'21–30 jours',ar:'21–30 يوم',es:'21–30 días'},
+    badge:null,featured:false,installment:true,
+    cta:{en:'Build My App',fr:'Créer Mon App',ar:'ابنِ تطبيقي',es:'Crear Mi App'},
+    features:{en:['iOS & Android (React Native)','Up to 8 screens with clean UI/UX','User authentication system','Basic backend & database setup','Push notifications','App Store & Play Store submission','2 revision rounds + 30-day support'],
+    fr:['iOS & Android (React Native)',"Jusqu'à 8 écrans avec UI/UX soigné",'Système authentification utilisateur','Backend & base de données basiques','Notifications push','Soumission App Store & Play Store','2 révisions + support 30 jours'],
+    ar:['iOS وAndroid (React Native)','حتى 8 شاشات بتصميم UI/UX نظيف','نظام مصادقة المستخدم','إعداد خلفية وقاعدة بيانات أساسية','إشعارات فورية','رفع على App Store وPlay Store','جولتان تعديل + دعم 30 يوماً'],
+    es:['iOS y Android (React Native)','Hasta 8 pantallas con UI/UX limpio','Sistema de autenticación de usuarios','Backend y base de datos básicos','Notificaciones push','Envío a App Store y Play Store','2 rondas de revisión + soporte 30 días']}},
+    {tier:{en:'Professional',fr:'Professionnel',ar:'احترافي',es:'Profesional'},name:{en:'Scale App',fr:'App Évolutive',ar:'تطبيق النمو',es:'App Escalable'},
+    desc:{en:'A fully-featured app designed for real users, real retention, and real growth.',fr:'Une application complète conçue pour de vrais utilisateurs, une rétention réelle et une vraie croissance.',ar:'تطبيق متكامل مصمم لمستخدمين حقيقيين واحتفاظ حقيقي ونمو حقيقي.',es:'Una app completa diseñada para usuarios reales, retención real y crecimiento real.'},
+    price:'2,999',priceNote:{en:'Starting from',fr:'À partir de',ar:'ابتداءً من',es:'Desde'},
+    delivery:{en:'30–50 days',fr:'30–50 jours',ar:'30–50 يوم',es:'30–50 días'},
+    badge:{en:'Best Choice',fr:'Meilleur Choix',ar:'الخيار الأفضل',es:'Mejor Elección'},featured:true,installment:true,
+    cta:{en:'Launch My App',fr:'Lancer Mon App',ar:'أطلق تطبيقي',es:'Lanzar Mi App'},
+    features:{en:['iOS & Android with advanced UI/UX','Unlimited screens with custom animations','Advanced backend (Node.js / Firebase)','Real-time features & live updates','In-app purchases & subscription system','Analytics & user behavior tracking','Multi-language + RTL support','Advanced push notification system','Admin dashboard & CMS panel','4 revisions + 60-day support'],
+    fr:['iOS & Android avec UI/UX avancé','Écrans illimités avec animations personnalisées','Backend avancé (Node.js / Firebase)','Fonctionnalités temps réel & mises à jour live',"Achats intégrés & système d'abonnement",'Analytics & tracking comportement utilisateur','Multi-langue + support RTL','Système de notifications push avancé','Dashboard admin & panneau CMS','4 révisions + support 60 jours'],
+    ar:['iOS وAndroid مع UI/UX متقدم','شاشات غير محدودة مع رسوم مخصصة','خلفية متقدمة (Node.js / Firebase)','ميزات الوقت الفعلي والتحديثات المباشرة','مشتريات داخلية ونظام اشتراك','تحليلات وتتبع سلوك المستخدم','دعم متعدد اللغات وRTL','نظام إشعارات فورية متقدم','لوحة إدارة وCMS','4 تعديلات + دعم 60 يوماً'],
+    es:['iOS y Android con UI/UX avanzado','Pantallas ilimitadas con animaciones personalizadas','Backend avanzado (Node.js / Firebase)','Funciones en tiempo real y actualizaciones en vivo','Compras in-app y sistema de suscripción','Analytics y seguimiento de comportamiento','Multi-idioma + soporte RTL','Sistema avanzado de notificaciones push','Panel de administración y CMS','4 revisiones + soporte 60 días']}},
+    {tier:{en:'Premium',fr:'Premium',ar:'بريميوم',es:'Premium'},name:{en:'Dominate App',fr:'App Dominante',ar:'تطبيق الهيمنة',es:'App Dominante'},
+    desc:{en:'A complete product-grade app with cutting-edge features and enterprise reliability.',fr:"Une application complète de qualité produit avec des fonctionnalités de pointe et une fiabilité d'entreprise.",ar:'تطبيق بجودة المنتج الكامل مع ميزات متطورة وموثوقية المؤسسات.',es:'Una app completa de nivel producto con características de vanguardia y fiabilidad empresarial.'},
+    price:'5,999',priceNote:{en:'Starting from',fr:'À partir de',ar:'ابتداءً من',es:'Desde'},
+    delivery:{en:'50–80 days',fr:'50–80 jours',ar:'50–80 يوم',es:'50–80 días'},
+    badge:{en:'Full Product',fr:'Produit Complet',ar:'منتج كامل',es:'Producto Completo'},featured:false,installment:true,
+    cta:{en:'Create My Product',fr:'Créer Mon Produit',ar:'أنشئ منتجي',es:'Crear Mi Producto'},
+    features:{en:['Full cross-platform app + web dashboard','Custom design system & brand experience','Scalable cloud architecture (AWS/GCP)','AI/ML feature integration','Advanced security & data encryption','Payment gateway + subscription billing','Full analytics suite + A/B testing','API integrations (unlimited)','Team collaboration features','Dedicated QA & testing phase','Unlimited revisions + 90-day support + SLA'],
+    fr:['App cross-platform complète + dashboard web','Système de design & expérience de marque sur mesure','Architecture cloud évolutive (AWS/GCP)','Intégration fonctionnalités IA/ML','Sécurité avancée & chiffrement des données','Passerelle paiement + facturation abonnement','Suite analytics complète + tests A/B','Intégrations API (illimitées)','Fonctionnalités de collaboration en équipe','Phase QA & tests dédiée','Révisions illimitées + support 90j + SLA'],
+    ar:['تطبيق متعدد المنصات + لوحة ويب','نظام تصميم وتجربة علامة تجارية مخصصة','هندسة سحابية قابلة للتوسع (AWS/GCP)','دمج ميزات الذكاء الاصطناعي','أمان متقدم وتشفير البيانات','بوابة دفع + فوترة الاشتراك','حزمة تحليلات كاملة + اختبار A/B','تكاملات API (غير محدودة)','ميزات التعاون الجماعي','مرحلة QA واختبار مخصصة','تعديلات غير محدودة + دعم 90 يوماً + SLA'],
+    es:['App multiplataforma completa + dashboard web','Sistema de diseño y experiencia de marca personalizada','Arquitectura cloud escalable (AWS/GCP)','Integración de funciones IA/ML','Seguridad avanzada y encriptación de datos','Pasarela de pago + facturación por suscripción','Suite de analytics completa + pruebas A/B','Integraciones API (ilimitadas)','Funciones de colaboración en equipo','Fase de QA y testing dedicada','Revisiones ilimitadas + soporte 90 días + SLA']}}
+  ]
+};
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let currentLang='en', currentCat='websites';
+
+// ══════════════════════════════════════════════
+// SCROLL PROGRESS
+// ══════════════════════════════════════════════
+const scrollBar=document.getElementById('scroll-progress');
+const floatingCta=document.getElementById('floatingCta');
+const nav=document.getElementById('main-nav');
+let floatingVisible=false;
+
+window.addEventListener('scroll',()=>{
+  const pct=(window.scrollY/(document.documentElement.scrollHeight-window.innerHeight))*100;
+  scrollBar.style.width=pct+'%';
+  nav.classList.toggle('scrolled',window.scrollY>60);
+  const show=window.scrollY>400;
+  if(show!==floatingVisible){floatingCta.classList.toggle('visible',show);floatingVisible=show;}
+});
+
+// ══════════════════════════════════════════════
+// PARTICLE SYSTEM
+// ══════════════════════════════════════════════
+const canvas=document.getElementById('particle-canvas');
+const ctx=canvas.getContext('2d');
+let particles=[];
+
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+
+function createParticle(){
+  return{
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    size:Math.random()*1.5+0.3,
+    speedX:(Math.random()-.5)*0.4,
+    speedY:(Math.random()-.5)*0.4,
+    opacity:Math.random()*0.5+0.1,
+    pulse:Math.random()*Math.PI*2
+  };
+}
+
+for(let i=0;i<80;i++) particles.push(createParticle());
+
+function drawParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.pulse+=0.02;
+    const o=p.opacity*(0.7+0.3*Math.sin(p.pulse));
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,232,122,${o})`;
+    ctx.fill();
+    p.x+=p.speedX; p.y+=p.speedY;
+    if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;
+    if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;
+    // Draw connections
+    particles.forEach(p2=>{
+      const dx=p.x-p2.x,dy=p.y-p2.y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<120){
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(0,232,122,${0.06*(1-dist/120)})`;
+        ctx.lineWidth=0.5;
+        ctx.moveTo(p.x,p.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+      }
+    });
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ══════════════════════════════════════════════
+// COUNTER ANIMATION
+// ══════════════════════════════════════════════
+function animateCounter(el,target,suffix=''){
+  const dur=2000, start=performance.now();
+  function update(now){
+    const p=Math.min((now-start)/dur,1);
+    const eased=1-Math.pow(1-p,4);
+    el.textContent=Math.round(eased*target)+(suffix||'');
+    if(p<1) requestAnimationFrame(update);
+    else el.textContent=target+(suffix||'');
+  }
+  requestAnimationFrame(update);
+}
+
+const statsObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      e.target.querySelectorAll('[data-count]').forEach(el=>{
+        const target=parseInt(el.dataset.count);
+        const suffix=el.dataset.count==='98'?'+':el.dataset.count==='5'?'Y':'+'
+        animateCounter(el,target,suffix);
+      });
+      statsObs.unobserve(e.target);
+    }
+  });
+},{threshold:.3});
+document.querySelectorAll('#statsBar').forEach(el=>statsObs.observe(el));
+
+// ══════════════════════════════════════════════
+// TRANSLATE
+// ══════════════════════════════════════════════
+function applyTranslations(lang){
+  const t=i18n[lang]||i18n.en;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.dataset.i18n;
+    if(t[k]!==undefined) el.textContent=t[k];
+  });
+}
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function tl(obj){return typeof obj==='string'?obj:(obj[currentLang]||obj.en||'');}
+
+// ══════════════════════════════════════════════
+// RENDER CARDS
+// ══════════════════════════════════════════════
+function renderCards(cat){
+  const grid=document.getElementById('cardsGrid');
+  grid.classList.add('transitioning');
+  setTimeout(()=>{
+    const pkgs=packages[cat];
+    grid.innerHTML='';
+    const uiT=i18n[currentLang]||i18n.en;
+    pkgs.forEach((pkg,i)=>{
+      const card=document.createElement('div');
+      card.className=`card${pkg.featured?' featured':''} stagger-${i+1}`;
+
+      const badgeText=pkg.badge?tl(pkg.badge):null;
+      const badgeHtml=badgeText
+        ?pkg.featured
+          ?`<div class="card-badge">⭐ ${badgeText}</div>`
+          :`<div class="card-badge-dim">${badgeText}</div>`
+        :`<div style="height:26px"></div>`;
+
+      const feats=(pkg.features[currentLang]||pkg.features.en);
+      const featsHtml=feats.map(f=>`
+        <li>
+          <div class="check">
+            <svg viewBox="0 0 10 8" fill="none">
+              <path d="M1 4L3.5 6.5L9 1" stroke="#00e87a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>${f}</li>`).join('');
+
+      let installHtml='';
+      if(pkg.installment){
+        const raw=parseInt(pkg.price.replace(/,/g,''));
+        const first=Math.round(raw*.5),rem=raw-first,monthly=Math.round(rem/5);
+        installHtml=`
+          <div class="installment-block" id="inst-${cat}-${i}">
+            <div class="installment-header" onclick="toggleInstall('inst-${cat}-${i}')">
+              <div class="installment-header-left">
+                <div class="installment-icon">💳</div>
+                <div><div class="installment-title">${uiT.inst_title}</div><div class="installment-subtitle">${uiT.inst_sub}</div></div>
+              </div>
+              <div class="installment-arrow">▼</div>
+            </div>
+            <div class="installment-body"><div class="installment-inner">
+              <div class="installment-row">
+                <span class="installment-label"><span class="dot"></span>${uiT.inst_first}</span>
+                <span class="first-pay-highlight">${first.toLocaleString()} DZD</span>
+              </div>
+              <div class="installment-row">
+                <span class="installment-label"><span class="dot"></span>${uiT.inst_monthly}</span>
+                <span class="installment-val">${monthly.toLocaleString()} DZD</span>
+              </div>
+              <div class="installment-row">
+                <span class="installment-label"><span class="dot"></span>${uiT.inst_start}</span>
+                <span class="installment-val">📅</span>
+              </div>
+              <div class="installment-warning"><span class="installment-warning-icon">🚫</span><span>${uiT.inst_warn}</span></div>
+            </div></div>
+          </div>`;
+      }
+
+      card.innerHTML=`
+        <div class="card-corner"></div>
+        ${badgeHtml}
+        <div class="card-tier font-mono">${tl(pkg.tier)}</div>
+        <div class="card-name font-syne">${tl(pkg.name)}</div>
+        <p class="card-desc">${tl(pkg.desc)}</p>
+        <div class="price-wrap">
+          <span class="price-currency font-mono">DZD</span>
+          <span class="price-num font-syne">${pkg.price}</span>
+          <span class="price-note">${tl(pkg.priceNote)}</span>
+        </div>
+        <div class="delivery-badge"><span>⚡</span> ${tl(pkg.delivery)}</div>
+        <div class="divider"></div>
+        <ul class="features-list">${featsHtml}</ul>
+        ${installHtml}
+        <button class="cta-btn ${pkg.featured?'cta-btn-primary':'cta-btn-outline'}"
+          data-cat="${cat}" data-pkg="${tl(pkg.tier)} ${tl(pkg.name)}">
+          ${tl(pkg.cta)} →
+        </button>`;
+
+      // 3D tilt effect
+      card.addEventListener('mousemove',e=>{
+        const r=card.getBoundingClientRect();
+        const x=((e.clientX-r.left)/r.width-.5)*16;
+        const y=-((e.clientY-r.top)/r.height-.5)*16;
+        card.style.transform=`translateY(-6px) rotateX(${y}deg) rotateY(${x}deg)`;
+        card.style.transition='transform .1s ease';
+      });
+      card.addEventListener('mouseleave',()=>{
+        card.style.transform='';
+        card.style.transition='all .6s cubic-bezier(.23,1,.32,1)';
+      });
+
+      // Liquid ripple on primary btn
+      card.querySelector('.cta-btn-primary')?.addEventListener('mousemove',e=>{
+        const r=e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty('--x',(e.clientX-r.left)+'px');
+      });
+
+      grid.appendChild(card);
+    });
+
+    grid.classList.remove('transitioning');
+    setTimeout(()=>{
+      grid.querySelectorAll('.card').forEach((c,i)=>{
+        setTimeout(()=>c.classList.add('visible'),i*100);
+      });
+    },50);
+    grid.querySelectorAll('.cta-btn').forEach(b=>b.addEventListener('click',handleCTA));
+
+  },320);
+}
+
+// ══════════════════════════════════════════════
+// CTA
+// ══════════════════════════════════════════════
+const catNames={
+  websites:{en:'Website',fr:'Site Web',ar:'موقع إلكتروني',es:'Sitio Web'},
+  ecommerce:{en:'E-commerce Store',fr:'Boutique E-commerce',ar:'متجر إلكتروني',es:'Tienda E-commerce'},
+  apps:{en:'Mobile App',fr:'Application Mobile',ar:'تطبيق جوال',es:'App Móvil'}
+};
+function handleCTA(e){
+  const btn=e.currentTarget;
+  const cat=btn.dataset.cat, pkg=btn.dataset.pkg;
+  const cn=catNames[cat][currentLang]||catNames[cat].en;
+  const msgs={
+    en:`Hello digitalFler, I'm interested in the ${pkg} ${cn} package.`,
+    fr:`Bonjour digitalFler, je suis intéressé par le forfait ${pkg} ${cn}.`,
+    ar:`مرحبا digitalFler، أنا مهتم بباقة ${pkg} ${cn}.`,
+    es:`Hola digitalFler, estoy interesado en el paquete ${pkg} ${cn}.`
+  };
+  showToast();
+  setTimeout(()=>window.open(`https://wa.me/213650474197?text=${encodeURIComponent(msgs[currentLang]||msgs.en)}`,'_blank'),1400);
+}
+
+function showToast(){
+  const t=document.getElementById('toast');
+  const fill=document.getElementById('toastBarFill');
+  t.classList.add('show');
+  if(fill){fill.style.animation='none';void fill.offsetWidth;fill.style.animation='toastTimer 4s linear forwards';}
+  setTimeout(()=>t.classList.remove('show'),4200);
+}
+
+// ══════════════════════════════════════════════
+// CATEGORY FILTER
+// ══════════════════════════════════════════════
+document.querySelectorAll('.cat-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat=btn.dataset.cat;
+    renderCards(currentCat);
+  });
+});
+
+// ══════════════════════════════════════════════
+// LANGUAGE
+// ══════════════════════════════════════════════
+document.querySelectorAll('.lang-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    currentLang=btn.dataset.lang;
+    document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';
+    document.documentElement.lang=currentLang;
+    applyTranslations(currentLang);
+    renderCards(currentCat);
+  });
+});
+
+// ══════════════════════════════════════════════
+// INTERSECTION OBSERVER — multiple targets
+// ══════════════════════════════════════════════
+const obsGeneral=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add('visible');
+  });
+},{threshold:.15});
+
+document.querySelectorAll('.filter-wrap,#statsBar').forEach(el=>obsGeneral.observe(el));
+
+// Loyalty progress
+const loyaltyObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      const fill=e.target.querySelector('.progress-fill');
+      if(fill) setTimeout(()=>{fill.style.width=fill.dataset.progress+'%';},300);
+    }
+  });
+},{threshold:.25});
+document.querySelectorAll('.loyalty-card').forEach(c=>loyaltyObs.observe(c));
+
+// ══════════════════════════════════════════════
+// INSTALLMENT TOGGLE
+// ══════════════════════════════════════════════
+function toggleInstall(id){
+  const b=document.getElementById(id);
+  if(b) b.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+applyTranslations(currentLang);
+renderCards(currentCat);
+</script>
+</body>
+</html>
